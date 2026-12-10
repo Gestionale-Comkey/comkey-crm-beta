@@ -2,21 +2,104 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
   <meta name="robots" content="noindex, nofollow">
   <title>COMKEY Lettere BETA</title>
-  <style>
-    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
-           font-family: system-ui, sans-serif; background: #fff; color: #141414; text-align: center; padding: 24px; box-sizing: border-box; }
-    h1 { font-size: 28px; margin: 0 0 8px; }
-    p { font-size: 18px; color: #5B616B; margin: 0; }
-    span { color: #D5112A; }
-  </style>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icone/icona-192.png" type="image/png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" crossorigin="anonymous"
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"
+        integrity="sha256-YU3qCpj/P06tdPBJGPax0bm6Q1wltfwjsho5TR4+TYc=" crossorigin="">
+  <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-  <div>
-    <h1><span>C</span>OM<span>K</span>EY Lettere BETA</h1>
-    <p>Beta in preparazione.</p>
-  </div>
+  <!-- Schermata della password (nella beta solo-demo non compare) -->
+  <section id="accesso" class="accesso" hidden>
+    <form id="modulo-accesso" class="accesso-box">
+      <p class="logo logo-grande"><span class="rosso">C</span>OM<span class="rosso">K</span>EY</p>
+      <h1>Lettere</h1>
+      <label for="campo-password">Password</label>
+      <input id="campo-password" type="password" autocomplete="current-password" required>
+      <button type="submit" class="bottone bottone-primario">Entra</button>
+      <p id="accesso-messaggio" class="messaggio" role="alert"></p>
+    </form>
+  </section>
+
+  <!-- App -->
+  <section id="app" class="app" hidden>
+    <main class="viste">
+      <div id="mappa" class="mappa"></div>
+
+      <!-- Testata: logo, avanzamento della campagna, filtri -->
+      <header id="testata" class="testata">
+        <div class="testata-riga">
+          <p class="logo" aria-label="COMKEY Lettere BETA"><span class="rosso">C</span>OM<span class="rosso">K</span>EY <span class="etichetta-beta">BETA</span></p>
+          <button id="in-attesa" class="in-attesa" type="button" hidden aria-label="Salvataggi in attesa: tocca per riprovare ora"></button>
+          <button id="bottone-aggiorna" class="bottone-icona" type="button" aria-label="Ricarica i dati">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+          </button>
+        </div>
+        <div class="avanzamento">
+          <div class="barra-avanzamento" aria-hidden="true"><div id="barra-piena" class="barra-piena"></div></div>
+          <p class="numeri" aria-live="polite"><strong id="numero-fatte">0</strong> / <span id="numero-totale">0</span> fatte</p>
+        </div>
+        <div id="contatori" class="contatori"></div>
+        <!-- Filtri per zona e categoria (valgono per mappa, elenco e contatori) -->
+        <div id="barra-filtri" class="barra-filtri" hidden>
+          <select id="filtro-zona" class="filtro-menu" aria-label="Filtra per zona"></select>
+          <select id="filtro-categoria" class="filtro-menu" aria-label="Filtra per categoria"></select>
+        </div>
+        <div id="avviso" class="avviso" hidden></div>
+      </header>
+
+      <button id="bottone-posizione" class="bottone-posizione" type="button" aria-label="Centra la mappa sulla mia posizione">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+      </button>
+
+      <!-- Vista elenco -->
+      <section id="vista-elenco" class="vista-elenco" hidden aria-label="Elenco delle attività">
+        <div class="elenco-testa">
+          <input id="cerca" class="cerca" type="search" placeholder="Cerca nome o via"
+                 autocomplete="off" enterkeyhint="search" aria-label="Cerca per nome o via">
+          <div id="filtri" class="filtri" role="radiogroup" aria-label="Filtra per stato"></div>
+          <p id="elenco-info" class="elenco-info"></p>
+        </div>
+        <ul id="elenco" class="elenco"></ul>
+      </section>
+
+      <!-- Scheda dell'attività (si apre toccando un pin o una riga dell'elenco) -->
+      <div id="scheda" class="scheda" hidden>
+        <div class="maniglia" aria-hidden="true"></div>
+        <button id="scheda-chiudi" class="scheda-chiudi" type="button" aria-label="Chiudi">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+        <div id="scheda-contenuto"></div>
+      </div>
+    </main>
+
+    <!-- Barra in basso: Mappa / Elenco -->
+    <nav class="navigazione" aria-label="Vista">
+      <button id="vai-mappa" class="nav-voce nav-attiva" type="button" aria-pressed="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>
+        Mappa
+      </button>
+      <button id="vai-elenco" class="nav-voce" type="button" aria-pressed="false">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        Elenco
+      </button>
+    </nav>
+  </section>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"
+          integrity="sha256-Hk4dIpcqOSb0hZjgyvFOP+cEmDXUKKNE/tT542ZbNQg=" crossorigin=""></script>
+  <script type="module" src="js/app.js"></script>
 </body>
 </html>
