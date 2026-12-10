@@ -2,16 +2,23 @@
 // I valori arrivano dalle colonne "Zona" e "Categoria" del foglio. "Bar" e "bar " contano come uguali.
 import { leggi, scrivi } from './archivio.js';
 import { normalizza } from './elenco.js';
+import { FILTRI_STATO } from './campagne/lettere.js';
 
 const SENZA = '__senza__'; // valore del filtro per "senza zona" / "senza categoria"
-let scelti = { zona: '', categoria: '', ...(leggi('filtri') || {}) };
+let scelti = { zona: '', categoria: '', stato: '', ...(leggi('filtri') || {}) };
 
 const campi = [
-  { campo: 'zona', select: document.getElementById('filtro-zona'), tutte: 'Tutte le zone', senza: 'Senza zona' },
+  { campo: 'zona', select: document.getElementById('filtro-zona'), tutte: 'Zona', senza: 'Senza zona' },
   { campo: 'categoria', select: document.getElementById('filtro-categoria'), tutte: 'Categoria', senza: 'Senza categoria' }
 ];
 
 export const filtriAttivi = () => Boolean(scelti.zona || scelti.categoria);
+
+/** Filtro "Stato": con "Tutte" passano tutte tranne le chiuse/inesistenti. */
+export function applicaStato(attivita, statoDi) {
+  const voce = FILTRI_STATO.find((v) => v.valore === scelti.stato) || FILTRI_STATO[0];
+  return attivita.filter((a) => voce.passa(statoDi(a)));
+}
 
 function passa(a, campo) {
   const scelto = scelti[campo];
@@ -71,5 +78,20 @@ export function disegnaFiltri(attivita, alCambio) {
       alCambio();
     };
   }
-  document.getElementById('barra-filtri').hidden = !qualcosa && !filtriAttivi();
+  // Menu "Stato": voci fisse. A menu chiuso "Tutte" si legge "Stato".
+  const sel = document.getElementById('filtro-stato');
+  sel.replaceChildren(...FILTRI_STATO.map((v) => {
+    const o = document.createElement('option');
+    o.value = v.valore;
+    o.textContent = v.valore ? v.testo : 'Stato';
+    return o;
+  }));
+  sel.value = FILTRI_STATO.some((v) => v.valore === scelti.stato) ? scelti.stato : '';
+  sel.classList.toggle('filtro-acceso', Boolean(sel.value));
+  sel.onchange = () => {
+    scelti = { ...scelti, stato: sel.value };
+    scrivi('filtri', scelti);
+    alCambio();
+  };
+  document.getElementById('barra-filtri').hidden = false;
 }

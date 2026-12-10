@@ -81,7 +81,8 @@ function generaTante(n) {
       Object.assign(a, { consegnata: true, dataConsegna: giorni(-fa), dove: VALORI_DOVE[Math.floor(caso() * 3)],
         dataSollecito: giorni(GIORNI_SOLLECITO - fa), esito: fa > 12 && caso() < 0.3 ? 'Interessato' : '' });
     } else if (s < 0.30) {
-      a.nonConsegnabile = 'Chiuso o inaccessibile';
+      const r = caso();
+      a.nonConsegnabile = r < 0.6 ? 'Non accessibile' : r < 0.85 ? 'Chiusa' : 'Non esiste';
     }
     lista.push(a);
   }
@@ -96,7 +97,8 @@ const attivitaDemo = (quante > 0 ? generaTante(Math.min(quante, 5000)) : [
   { id: 'demo3', nome: '[DEMO] Negozio finto 3', via: 'Via finta',     civico: '3', lat: 44.5951, lng: 11.0481, consegnata: true, dataConsegna: giorni(-12), dove: 'Sotto la vetrina', dataSollecito: giorni(-2) },
   { id: 'demo4', nome: '[DEMO] Bar finto 4',     via: 'Via finta',     civico: '4', lat: 44.5966, lng: 11.0501, consegnata: false },
   { id: 'demo5', nome: '[DEMO] Studio finto 5',  via: 'Via finta',     civico: '5', lat: 44.5947, lng: 11.0469, consegnata: true, dataConsegna: giorni(-15), dove: 'Consegna a mano', dataSollecito: giorni(-5), esito: 'Interessato' },
-  { id: 'demo6', nome: '[DEMO] Laboratorio finto 6', via: 'Via finta', civico: '6', lat: 44.5970, lng: 11.0482, consegnata: false, nonConsegnabile: 'Chiuso o inaccessibile' }
+  { id: 'demo6', nome: '[DEMO] Laboratorio finto 6', via: 'Via finta', civico: '6', lat: 44.5970, lng: 11.0482, consegnata: false, nonConsegnabile: 'Non accessibile' },
+  { id: 'demo7', nome: '[DEMO] Negozio chiuso 7', via: 'Via finta', civico: '7', lat: 44.5955, lng: 11.0462, consegnata: false, nonConsegnabile: 'Chiusa', notaNonConsegna: 'Vetrine vuote' }
 ]).map((a, i) => ({ categoria: '', dataConsegna: '', dove: '', nonConsegnabile: '', notaNonConsegna: '',
   dataSollecito: '', esito: '', note: '', zona: '', riga: i + 2, ...a }));
 
@@ -115,7 +117,7 @@ export async function chiamaDemo(azione, dati = {}) {
       attivita: structuredClone(attivitaDemo),
       giorniSollecito: GIORNI_SOLLECITO,
       valoriDove: VALORI_DOVE,
-      valoriNonConsegnabile: ['Nessuna buca né vetrina', 'Chiuso o inaccessibile', 'Altro'],
+      valoriNonConsegnabile: ['Chiusa', 'Non esiste', 'Non accessibile'],
       aggiornatoAlle: new Date().toISOString()
     };
   }

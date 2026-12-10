@@ -41,24 +41,9 @@ export function disegnaElenco(o) {
   for (const k of Object.keys(STATI)) conteggio[k] = 0;
   for (const a of o.attivita) conteggio[o.statoDi(a)]++;
 
+  // Il filtro per stato ora è il menu "Stato" in alto: i bottoncini non servono più.
   filtri.replaceChildren();
-  for (const [chiave, etichetta, colore] of [['tutte', 'Tutte', null],
-    ...Object.entries(STATI).map(([k, s]) => [k, s.etichetta, s.colore])]) {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'filtro' + (o.filtro === chiave ? ' filtro-attivo' : '');
-    b.setAttribute('role', 'radio');
-    b.setAttribute('aria-checked', String(o.filtro === chiave));
-    if (colore) {
-      const p = document.createElement('span');
-      p.className = 'pallino';
-      p.style.background = colore;
-      b.append(p);
-    }
-    b.append(document.createTextNode(etichetta + ' ' + migliaia(conteggio[chiave])));
-    b.addEventListener('click', () => o.alFiltro(chiave));
-    filtri.append(b);
-  }
+  filtri.hidden = true;
 
   // Filtro + ricerca
   const testo = normalizza(o.cerca);

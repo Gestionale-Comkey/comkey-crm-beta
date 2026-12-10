@@ -161,7 +161,8 @@ button { cursor: pointer; }
   white-space: nowrap;
 }
 
-.barra-filtri { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-right: 4px; }
+.barra-filtri { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-right: 4px; }
+.barra-filtri .filtro-menu { padding: 0 4px 0 8px; font-size: 14px; text-overflow: ellipsis; }
 .filtro-menu {
   min-width: 0;
   height: 44px;
@@ -362,6 +363,8 @@ button { cursor: pointer; }
   font-weight: 600;
 }
 .motivo:active { background: var(--grigio); }
+.motivo { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; gap: 2px; }
+.motivo-spiega { font-size: 13px; font-weight: 500; color: var(--tenue); }
 .motivo.scelta-attiva { border-color: var(--inchiostro); background: var(--grigio); color: var(--inchiostro); }
 .nota {
   padding: 12px;

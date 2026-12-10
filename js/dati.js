@@ -3,7 +3,7 @@ import { leggi, scrivi } from './archivio.js';
 import { piuGiorni } from './date.js';
 
 const DOVE_PREDEFINITI = ['Buca delle lettere', 'Sotto la vetrina', 'Consegna a mano'];
-const MOTIVI_PREDEFINITI = ['Nessuna buca né vetrina', 'Chiuso o inaccessibile', 'Altro'];
+const MOTIVI_PREDEFINITI = ['Chiusa', 'Non esiste', 'Non accessibile'];
 
 const stato = {
   attivita: [],

@@ -1,5 +1,5 @@
 // La scheda in basso con i dettagli di un'attività e i pulsanti della campagna lettere.
-import { STATI, MOTIVO_CON_NOTA } from './campagne/lettere.js';
+import { STATI, SPIEGAZIONE_MOTIVO, MOTIVI_CHIUSA } from './campagne/lettere.js';
 import { dataItaliana, oggi } from './date.js';
 import { icona, descriviDove } from './icone.js';
 
@@ -50,7 +50,7 @@ export function apriScheda(a, o) {
   } else if (a.nonConsegnabile) {
     contenuto.append(el('p', 'scheda-nota', a.nonConsegnabile + (a.notaNonConsegna ? ' · ' + a.notaNonConsegna : '')));
     contenuto.append(riga(
-      esito('esito-impossibile', 'divieto', 'Impossibile'),
+      esito('esito-impossibile', 'divieto', MOTIVI_CHIUSA.includes(a.nonConsegnabile) ? 'Chiusa' : 'Impossibile'),
       bottoneIcona('bottone-annulla', 'indietro', 'Annulla', o.alAnnullaNonConsegnabile)
     ));
     // Se poi si riesce a consegnarla lo stesso
@@ -86,10 +86,9 @@ export function apriScheda(a, o) {
 
   // Se stavi scrivendo la nota, il cursore resta dov'era anche quando la scheda si aggiorna.
   const nota = document.getElementById('nota-non-consegna');
-  if (nota && (notaAttiva || o.bozza.altroAppenaAperto)) {
+  if (nota && notaAttiva) {
     nota.focus();
     nota.setSelectionRange(nota.value.length, nota.value.length);
-    if (o.bozza.altroAppenaAperto) nota.scrollIntoView({ block: 'center' });
   }
 }
 
@@ -113,29 +112,20 @@ function scelteDove(o) {
 function pannelloMotivi(o) {
   const box = el('div', 'pannello-motivi');
   box.append(el('p', 'scheda-domanda', 'Perché è impossibile consegnarla?'));
+  const area = document.createElement('textarea');
+  area.id = 'nota-non-consegna';
+  area.className = 'nota';
+  area.rows = 2;
+  area.maxLength = 500;
+  area.placeholder = 'Nota (facoltativa)';
+  area.value = o.bozza.nota || '';
+  area.addEventListener('input', () => o.alNota(area.value));
+  box.append(area); // prima la nota (se serve), poi il tocco sul motivo salva subito
   for (const motivo of o.valoriNonConsegnabile) {
-    if (motivo === MOTIVO_CON_NOTA) {
-      box.append(bottone('motivo' + (o.bozza.altroAperto ? ' scelta-attiva' : ''), motivo + '…', o.alScegliAltro));
-    } else {
-      box.append(bottone('motivo', motivo, () => o.alNonConsegnabile(motivo, '')));
-    }
-  }
-  if (o.bozza.altroAperto) {
-    const area = document.createElement('textarea');
-    area.id = 'nota-non-consegna';
-    area.className = 'nota';
-    area.rows = 2;
-    area.maxLength = 500;
-    area.placeholder = 'Scrivi il motivo';
-    area.value = o.bozza.nota || '';
-    area.addEventListener('input', () => {
-      o.alNota(area.value);
-      salva.disabled = !area.value.trim();
-    });
-    const salva = bottone('bottone bottone-salva-motivo', 'Salva come impossibile',
-      () => o.alNonConsegnabile(MOTIVO_CON_NOTA, area.value.trim()));
-    salva.disabled = !area.value.trim();
-    box.append(area, salva);
+    const b = bottone('motivo', undefined, () => o.alNonConsegnabile(motivo, area.value.trim()));
+    b.append(el('strong', '', motivo));
+    if (SPIEGAZIONE_MOTIVO[motivo]) b.append(el('span', 'motivo-spiega', SPIEGAZIONE_MOTIVO[motivo]));
+    box.append(b);
   }
   box.append(bottoneIcona('bottone bottone-secondario', 'indietro', 'Indietro', o.alChiudiMotivi));
   return box;
